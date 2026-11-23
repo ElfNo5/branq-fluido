@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>sala</title></head>
+<body>
+<script>
+/* The pipe of the live room (sala.py declares this folder as a Streamlit component; it has no face).
+   The deck sits in its own frame on the same page and cannot talk to the Streamlit script; this frame can. So:
+     deck  → BroadcastChannel 'deck-sala:<pid>' {dir:'up', msg}  → here → the component's value → sala.py
+     sala.py → the component's arguments {ack, down}            → here → {dir:'down', data}   → deck
+   A message stays in the value until sala.py acknowledges its number, so one that is still on its way when the next
+   arrives is not lost. The channel's name is kept on the page both frames sit on, so it outlives a Streamlit session:
+   a page that reconnects to the server keeps its deck, its pipe and its room. */
+(function () {
+  var ch = null, out = [], seq = 0, timer = null, lastDown = '';
+  function tell(type, data) { window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data || {}), '*'); }
+  function push() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; tell('streamlit:setComponentValue', { value: { n: seq, msgs: out.slice() }, dataType: 'json' }); }, 15);
+  }
+  function page() {   // the name this page's deck and pipe share (whichever frame comes first makes it)
+    try {
+      var o = window.parent.__deckSala = window.parent.__deckSala || {};
+      if (!o.pid) { var a = new Uint8Array(6); crypto.getRandomValues(a); o.pid = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+      return o.pid;
+    } catch (e) { return ''; }
+  }
+  function open(pid) {
+    ch = new BroadcastChannel('deck-sala:' + pid);
+    ch.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.dir !== 'up') return;
+      if (m.hail) { ch.postMessage({ dir: 'down', pipe: 1 }); return; }
+      if (m.msg) { out.push({ n: ++seq, m: m.msg }); push(); }
+    };
+    ch.postMessage({ dir: 'down', pipe: 1 });
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.type !== 'streamlit:render') return;
+    var a = d.args || {};
+    if (!ch && typeof BroadcastChannel !== 'undefined') {
+      var id = page();
+      if (id) { seq = Math.max(seq, a.ack | 0); open(id); }   // number on from what this session already heard (this frame may be younger than it)
+    }
+    if (a.ack != null) out = out.filter(function (x) { return x.n > a.ack; });
+    if (a.down && ch) { var s = JSON.stringify(a.down); if (s !== lastDown) { lastDown = s; ch.postMessage({ dir: 'down', data: a.down }); } }
+  });
+  tell('streamlit:componentReady', { apiVersion: 1 });
+  tell('streamlit:setFrameHeight', { height: 0 });
+})();
+</script>
+</body>
+</html>

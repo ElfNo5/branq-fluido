@@ -1,0 +1,1 @@
+Arquivos da sala ao vivo. O app cria e apaga os .json desta pasta enquanto roda.

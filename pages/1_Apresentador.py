@@ -7,16 +7,18 @@ come in on, who takes over next, a timer; ◀ ▶ or the arrow keys move the pre
     <address>/Apresentador              everyone's lines (the buttons at the top pick one person)
     <address>/Apresentador?quem=Lucas   opens on Lucas's lines: each presenter can keep their own link
 
-On a phone or in another browser the page cannot reach the presentation (browsers only talk between tabs of the same
-browser); ◀ ▶ then turn the script's own pages, so it still works as a script to read along.
+On another device the page reaches the presentation through the live room (sala.py): opened from the QR behind the
+"abrir no celular" button it follows the projector, ◀ ▶ move the presentation and, with AUDIO on, it can be the
+microphone. Opened without that QR's code it cannot reach the presentation; ◀ ▶ then turn the script's own pages.
 The script PDFs (roteiro-*.pdf, copied next to app.py) appear as downloads in the bar at the top.
 """
-import json
 import re
 import unicodedata
 from pathlib import Path
 
 import streamlit as st
+
+import sala
 
 ROOT = Path(__file__).resolve().parent.parent
 DECK = ROOT / "deck.html"
@@ -64,10 +66,12 @@ st.markdown(
       }}
       .stDownloadButton button * {{ font: 600 14px/1 system-ui, sans-serif !important; margin: 0 !important; }}
       .stDownloadButton button:hover {{ border-color: #fff !important; }}
-      iframe {{
+      iframe:not([title$="sala_link"]) {{
         position: fixed !important; top: {BAR}px !important; left: 0 !important; z-index: 999990;
         width: 100vw !important; height: calc(100vh - {BAR}px) !important; height: calc(100dvh - {BAR}px) !important; border: 0 !important;
       }}
+      iframe[title$="sala_link"] {{ position: fixed !important; left: -9px !important; top: -9px !important; width: 1px !important; height: 1px !important;
+        opacity: 0 !important; pointer-events: none !important; border: 0 !important; }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -81,11 +85,9 @@ if pdfs:
         label = names.get(f.stem) or ("Todos" if f.stem == "roteiro-geral" else "Roteiro")
         c.download_button(label, f.read_bytes(), file_name=f.name, mime="application/pdf", key=f.name)
 
-# the engine opens in console mode when window.DECK_CONSOLE is set before it runs (a name, or "" for everyone)
-inject = "<script>window.DECK_CONSOLE = " + json.dumps(quem).replace("<", "\\u003c") + ";</script>"
-html, n = re.subn(r"<head\b[^>]*>", lambda mm: mm.group(0) + inject, html, count=1, flags=re.I)
-if not n:
-    html = inject + html
+# the engine opens in console mode when window.DECK_CONSOLE is set before it runs (a name, or "" for everyone);
+# ?sala=<code>&chave=<key> (the "abrir no celular" QR) joins the live room from another device
+html = sala.embed(html, console=quem, sala=sala.param("sala"), chave=sala.key_param())
 
 if hasattr(st, "iframe"):          # current API: an HTML string is embedded as it is, same-origin with the app
     st.iframe(html, height=800)
@@ -93,3 +95,5 @@ else:                              # older Streamlit
     import streamlit.components.v1 as components
 
     components.html(html, height=800, scrolling=False)
+
+sala.link()

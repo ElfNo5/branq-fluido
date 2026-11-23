@@ -1,39 +1,29 @@
-# Branquitude em foco · Streamlit (com a página do apresentador)
+# Branquitude em foco
 
-O Streamlit é só a casca: mostra o `deck.html` em tela cheia. O que vai para o repositório:
+Pasta pronta para o Streamlit Community Cloud.
 
-    app.py                    a apresentação, no endereço do app
-    pages/1_Apresentador.py   a página do apresentador, em <endereço>/Apresentador
-    deck.html                 o deck (o mesmo arquivo abre sozinho, sem internet)
-    roteiro-leo.pdf · roteiro-lucas.pdf · roteiro-geral.pdf
-    requirements.txt
-    .streamlit/config.toml    tema escuro e menu de páginas escondido
-
-## Publicar (uns 5 minutos)
-1. No GitHub, crie um repositório e envie tudo desta pasta, mantendo as pastas `pages` e `.streamlit`
-   ("Add file → Upload files" aceita arrastar as pastas).
+## Publicar
+1. No GitHub, crie um repositório e envie tudo desta pasta, mantendo as pastas `pages`, `sala_link`, `static` e `.streamlit`.
 2. Em share.streamlit.io: **Create app** → repositório, branch e `app.py`.
-3. No endereço, peça **branquitude-em-foco**: os QR da capa e dos créditos apontam para
-   `https://branquitude-em-foco.streamlit.app`. Se o nome não estiver livre, me diga o endereço final que eu refaço os QR.
-4. Abra no computador e no celular.
+3. Abra `https://branquitude-em-foco.streamlit.app` no computador e no celular antes do dia.
 
-## No dia: um navegador, duas janelas
-- **Projetor:** o endereço do app, tela cheia com **F** (se o navegador recusar, F11).
-- **Tela do notebook:** `<endereço>/Apresentador`, no MESMO navegador. Embaixo, à direita, tem de aparecer
-  "conectado à apresentação". Ela mostra quem fala agora, as falas deste plano com cada clique marcado,
-  a deixa para entrar, o próximo plano (TROCA quando muda quem fala), cronômetro e relógio.
-  ◀ ▶, setas, espaço ou o passador movem a apresentação; **B** apaga a tela.
-- **Só as falas de um:** `<endereço>/Apresentador?quem=Lucas` (ou `?quem=Leo`). No celular a página não
-  alcança o projetor: ali ◀ ▶ só viram as páginas do roteiro, para acompanhar.
-- Os três PDFs do roteiro aparecem para baixar no topo da página do apresentador.
+Já publicou este app antes? Troque os arquivos do repositório pelos desta pasta (todos, inclusive as pastas): o app se atualiza sozinho em um minuto.
+
+## No dia
+- **Projetor:** `https://branquitude-em-foco.streamlit.app`, tela cheia com **F**. → avança, ← volta, **B** apaga a tela.
+- **Tela do notebook:** `https://branquitude-em-foco.streamlit.app/Apresentador`, no mesmo navegador: roteiro, quem fala agora, o que vem, cronômetro. Um link por pessoa: `…/Apresentador?quem=Leo`.
 - Abra o link uns dez minutos antes: o Streamlit põe apps parados para dormir.
-- Teclas no deck: → avança · ← volta · F tela cheia · B apaga · P janela do apresentador · T encolhe o quadro 6%
-  (para TV que corta as bordas).
-- Sem internet na sala: abra o `deck.html` direto no Chrome ou Edge. **P** abre a mesma janela do apresentador;
-  para ter o roteiro em outra aba, abra o mesmo arquivo com `?console=Lucas` no fim do endereço.
+
+## Sala ao vivo
+- No projetor, a tecla **Q** mostra o QR da sala (o código é do aparelho que apresenta e continua o mesmo se a página recarregar).
+- Quem entra pelo QR vê o slide mudar junto com o projetor, com meio segundo de atraso (perto de um segundo com a sala cheia). Se a pessoa passar um slide por conta própria, aparece **↺ voltar ao vivo**.
+- **Seu celular:** na página do apresentador, **abrir no celular** mostra um QR só seu: o roteiro acompanha o projetor e ◀ ▶ passam os slides. Esse QR leva a chave da sala: não mostre no projetor.
+- Antes do dia, teste com um celular no QR da sala, no Wi-Fi do lugar e nos dados móveis: o slide tem que mudar junto. Se não mudar, o arquivo offline é o plano B.
+
+## Roteiros
+- `roteiro-leo.pdf`, `roteiro-lucas.pdf`, `roteiro-geral.pdf`: aparecem para baixar no topo da página do apresentador.
 
 ## Para saber
-- Repositório público = tudo o que está dentro do `deck.html` fica público: as figuras do artigo (CC BY 4.0, creditadas)
-  e o roteiro, que viaja dentro do arquivo. Não há nada privado nele.
-- Se trocar o `deck.html`, troque também os PDFs: a página do apresentador e a apresentação precisam ser o mesmo arquivo.
+- Repositório público = tudo o que está no `deck.html` fica público, inclusive o roteiro, que viaja dentro dele.
+- Se trocar o `deck.html`, troque também os PDFs do roteiro.
 - Testar no seu computador: `pip install streamlit` e `streamlit run app.py`.
